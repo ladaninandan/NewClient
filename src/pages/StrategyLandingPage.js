@@ -24,7 +24,6 @@ import {
   StrategyFooter,
   StrategyWhatsAppButton,
 } from '../components/strategy';
-import { LoadingPage } from '../components/LoadingPage';
 import { useConfig } from '../context/ConfigContext';
 
 const defaultTheme = {
@@ -104,22 +103,6 @@ export function StrategyLandingPage() {
       if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
     };
   }, [loading]);
-
-  if (loading) {
-    const navLogo = (config.strategyLayout?.nav?.logo || '').trim();
-    let logo = navLogo;
-    if (!logo && typeof localStorage !== 'undefined') {
-      try { logo = localStorage.getItem('site_config_logo') || ''; } catch (_) {}
-    }
-    return (
-      <LoadingPage
-        backgroundColor="#ffffff"
-        primaryColor={theme.primary}
-        logo={logo}
-        fontFamily={fontStack}
-      />
-    );
-  }
 
   const themeVars = {
     '--theme-primary': theme.primary,

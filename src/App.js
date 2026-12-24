@@ -1,12 +1,11 @@
 import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ConfigProvider } from './context/ConfigContext';
-import { LoadingPage } from './components/LoadingPage';
+import { LandingPage } from './pages/LandingPage';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './App.css';
 
 // Lazy loaded components
-const LandingPage = lazy(() => import('./pages/LandingPage').then(module => ({ default: module.LandingPage })));
 const ThankYouPage = lazy(() => import('./pages/ThankYouPage').then(module => ({ default: module.ThankYouPage })));
 const AdminAuthGuard = lazy(() => import('./components/admin/AdminAuthGuard').then(module => ({ default: module.AdminAuthGuard })));
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout').then(module => ({ default: module.AdminLayout })));
@@ -18,7 +17,7 @@ function App() {
   return (
     <ConfigProvider>
       <BrowserRouter>
-        <Suspense fallback={<LoadingPage />}>
+        <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<LandingPage />} />
             <Route path="/thank-you" element={<ThankYouPage />} />
