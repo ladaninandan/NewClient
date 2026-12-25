@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect } from 'react';
 import {
   AnimateOnScroll,
   ScrollRevealObserver,
@@ -34,8 +34,6 @@ const defaultTheme = {
   backgroundDark: '#064e3b',
   cardDark: '#1e3a32',
 };
-
-const POPUP_DELAY_MS = 4 * 1000; // 4 seconds
 
 const DEFAULT_SECTION_ORDER = [
   'topVideo', 'whyScale', 'problem', 'founderTrap', 'coach', 'coachAchievements', 'learn', 'founderModel',
@@ -73,12 +71,10 @@ const FONT_STACKS = {
 };
 
 export function StrategyLandingPage() {
-  const { config, loading } = useConfig();
+  const { config } = useConfig();
   const theme = config.strategyLayout?.theme || defaultTheme;
   const selectedFont = config.strategyLayout?.fontFamily || 'Inter';
   const fontStack = FONT_STACKS[selectedFont] || FONT_STACKS.Inter;
-  const [showPopup, setShowPopup] = useState(false);
-  const popupTimerRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.classList.add('dark');
@@ -91,18 +87,6 @@ export function StrategyLandingPage() {
       document.body.style.minHeight = '';
     };
   }, [theme.backgroundLight]);
-
-  useEffect(() => {
-    if (loading) return;
-    if (typeof sessionStorage !== 'undefined' && sessionStorage.getItem('strategyPopupShown') === '1') return;
-    popupTimerRef.current = setTimeout(() => {
-      setShowPopup(true);
-      try { sessionStorage.setItem('strategyPopupShown', '1'); } catch (_) {}
-    }, POPUP_DELAY_MS);
-    return () => {
-      if (popupTimerRef.current) clearTimeout(popupTimerRef.current);
-    };
-  }, [loading]);
 
   const themeVars = {
     '--theme-primary': theme.primary,
@@ -136,53 +120,6 @@ export function StrategyLandingPage() {
       })}
       <StrategyStickyBar />
       <StrategyWhatsAppButton />
-
-    {showPopup && (
-  <div
-    className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm"
-    onClick={() => setShowPopup(false)}
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="popup-title"
-  >
-    <div
-      className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-slate-700"
-      onClick={(e) => e.stopPropagation()}
-    >
-
-      {/* Header */}
-      <div className="flex items-center justify-between pt-4 px-4 border-slate-200 dark:border-slate-700">
-        
-        {/* Empty div for perfect center alignment */}
-        <div className="w-6"></div>
-
-        <h2
-          id="popup-title"
-          className="text-xl font-semibold text-black dark:text-white text-center flex-1"
-        >
-          Book your 1:1 business consultation
-        </h2>
-
-        <button
-          type="button"
-          onClick={() => setShowPopup(false)}
-          className="btn-no-animate p-1 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
-          aria-label="Close"
-        >
-          <span className="material-symbols-outlined text-2xl">close</span>
-        </button>
-
-      </div>
-
-      {/* Body */}
-      <div className="px-6 pb-6 pt-4">
-        <StrategyForm embedded />
-      </div>
-
-    </div>
-  </div>
-)}
-
     </div>
   );
 }
